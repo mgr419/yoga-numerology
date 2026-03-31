@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ヨガ数秘チャート</title>
+  <style>
+    :root {
+      --primary: #6B4C9A;
+      --primary-light: #9B7ECB;
+      --accent: #E8A838;
+      --bg: #FAF7FF;
+      --card-bg: #FFFFFF;
+      --text: #2D2D3E;
+      --text-light: #6E6E82;
+      --border: #E8E0F0;
+      --error: #D94F4F;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      padding: 0 20px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      padding: 48px 0 32px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.05em;
+    }
+
+    .header p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--text-light);
+    }
+
+    /* ── Form ── */
+    .form-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 12px rgba(107, 76, 154, 0.08);
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: 10px;
+    }
+
+    .date-inputs {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .date-inputs .field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .date-inputs .field:first-child {
+      flex: 1.5;
+    }
+
+    .date-inputs input {
+      width: 100%;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+      padding: 12px 4px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    .date-inputs input::-webkit-outer-spin-button,
+    .date-inputs input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .date-inputs input:focus {
+      border-color: var(--primary-light);
+    }
+
+    .date-inputs .unit {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .error-msg {
+      color: var(--error);
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .btn-diagnose {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-diagnose:active {
+      transform: scale(0.98);
+    }
+
+    .btn-diagnose:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ── Result ── */
+    .result-section {
+      display: none;
+      margin-top: 36px;
+      padding-bottom: 60px;
+    }
+
+    .result-section.visible {
+      display: block;
+    }
+
+    .result-birthday {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-light);
+      margin-bottom: 20px;
+    }
+
+    /* ── Chart Grid ── */
+    .chart-wrapper {
+      position: relative;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px 16px;
+      box-shadow: 0 2px 16px rgba(107, 76, 154, 0.1);
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 12px;
+    }
+
+    .chart-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .chart-cell .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .chart-cell .circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F0EAF8, #E8E0F0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--primary);
+      transition: transform 0.3s;
+    }
+
+    .chart-cell .circle:hover {
+      transform: scale(1.08);
+    }
+
+    /* Bottom row: Foundation center, Asset right */
+    .cell-foundation {
+      grid-column: 2;
+      grid-row: 3;
+    }
+
+    .cell-asset {
+      grid-column: 3;
+      grid-row: 3;
+    }
+
+    /* Purpose */
+    .purpose-area {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .purpose-area .label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .purpose-area .circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #F0C060);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(232, 168, 56, 0.35);
+    }
+
+    /* ── Detail Cards ── */
+    .details-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 32px 0 16px;
+    }
+
+    .detail-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 8px rgba(107, 76, 154, 0.06);
+    }
+
+    .detail-card .detail-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .detail-card .detail-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F0EAF8, #E8E0F0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .detail-card.purpose-card .detail-number {
+      background: linear-gradient(135deg, var(--accent), #F0C060);
+      color: #fff;
+    }
+
+    .detail-card .detail-info h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .detail-card .detail-info .body-name {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .detail-card .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .detail-card .keywords span {
+      font-size: 12px;
+      background: var(--bg);
+      color: var(--text-light);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── Retry Button ── */
+    .btn-retry {
+      display: block;
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary);
+      background: transparent;
+      border: 2px solid var(--primary-light);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-retry:active {
+      background: #F0EAF8;
+    }
+
+    /* ── Animation ── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-section.visible {
+      animation: fadeInUp 0.5s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>Yoga Numerology</h1>
+      <p>生年月日からあなたの数秘チャートを診断</p>
+    </div>
+
+    <!-- Input Form -->
+    <div class="form-card">
+      <label class="form-label">生年月日を入力してください</label>
+      <div class="date-inputs">
+        <div class="field">
+          <input type="number" id="year" placeholder="1990" min="1900" max="2100">
+          <span class="unit">年</span>
+        </div>
+        <div class="field">
+          <input type="number" id="month" placeholder="1" min="1" max="12">
+          <span class="unit">月</span>
+        </div>
+        <div class="field">
+          <input type="number" id="day" placeholder="1" min="1" max="31">
+          <span class="unit">日</span>
+        </div>
+      </div>
+      <div class="error-msg" id="error"></div>
+      <button class="btn-diagnose" id="btnDiagnose">診断する</button>
+    </div>
+
+    <!-- Result -->
+    <div class="result-section" id="resultSection">
+      <div class="result-birthday" id="resultBirthday"></div>
+
+      <div class="chart-wrapper">
+        <div class="chart-grid">
+          <!-- Row 1 -->
+          <div class="chart-cell">
+            <span class="label">Projection</span>
+            <div class="circle" id="cProjection"></div>
+          </div>
+          <div class="chart-cell">
+            <span class="label">Soul</span>
+            <div class="circle" id="cSoul"></div>
+          </div>
+          <div class="chart-cell">
+            <span class="label">Gift</span>
+            <div class="circle" id="cGift"></div>
+          </div>
+          <!-- Row 2 -->
+          <div class="chart-cell">
+            <span class="label">Core</span>
+            <div class="circle" id="cCore"></div>
+          </div>
+          <div class="chart-cell">
+            <span class="label">Lesson</span>
+            <div class="circle" id="cLesson"></div>
+          </div>
+          <div class="chart-cell">
+            <span class="label">Past</span>
+            <div class="circle" id="cPast"></div>
+          </div>
+          <!-- Row 3 -->
+          <div class="chart-cell cell-foundation">
+            <span class="label">Foundation</span>
+            <div class="circle" id="cFoundation"></div>
+          </div>
+          <div class="chart-cell cell-asset">
+            <span class="label">Asset</span>
+            <div class="circle" id="cAsset"></div>
+          </div>
+        </div>
+
+        <!-- Purpose -->
+        <div class="purpose-area">
+          <span class="label">Purpose</span>
+          <div class="circle" id="cPurpose"></div>
+        </div>
+      </div>
+
+      <!-- Detail Cards -->
+      <div class="details-title">各項目の詳細</div>
+      <div id="detailCards"></div>
+
+      <button class="btn-retry" id="btnRetry">もう一度診断する</button>
+    </div>
+  </div>
+
+  <script>
+    // ── Number Meanings ──
+    const NUMBER_MEANINGS = {
+      1:  { nameJa: "ソウル", nameEn: "Soul body", keywords: ["魂","はじまり","種","可能性","ひとり","自分探し","オリジナリティ","頑固","一番","自分への目線"] },
+      2:  { nameJa: "ネガティブマインド", nameEn: "Negative mind", keywords: ["つながり","関係","パートナー","慎重","気づかい","陰陽","不足感","世話好き","二番手","他者への目線"] },
+      3:  { nameJa: "ポジティブマインド", nameEn: "Positive mind", keywords: ["ポジティブ","プラス思考","自由なマインド","クリエイティブ","子ども","友だち","チーム","仲介する人"] },
+      4:  { nameJa: "ニュートラルマインド", nameEn: "Neutral mind", keywords: ["秩序","理論","決まり","ルール","落ち着き","公平さ","安定","まじめ","几帳面","システム","枠組み","観察","瞑想","慈しみ"] },
+      5:  { nameJa: "フィジカルボディ", nameEn: "Physical body", keywords: ["体","行動","動き","自由","変化","経験","試行錯誤","表現","ものづくり","ネットワーク","バランス","自律","教師"] },
+      6:  { nameJa: "ハート", nameEn: "Heart body", keywords: ["心","感情","思い","家族","家庭","感性","癒し","ヒーリング","祈り","決意","審美眼","アート","美"] },
+      7:  { nameJa: "オーラ", nameEn: "Auric body", keywords: ["コミュニケーション","声","対話","発信","伝える","メッセージ","内省","ひとりの時間","安心","安全","秘密","境界線","オーラ"] },
+      8:  { nameJa: "プラーナ", nameEn: "Pranic body", keywords: ["生命力","プラーナ","呼吸","パワー","男性エネルギー","男性","父親","怒り","ビジネス","お金","社長","CEO","ボス"] },
+      9:  { nameJa: "サトル", nameEn: "Subtle body", keywords: ["終わり","完結","まとめ","死","終焉","マスター","達人","専門家","学び","知識","執着と手放し"] },
+      10: { nameJa: "ラディアント", nameEn: "Radiant body", keywords: ["可能性の実現","リーダーシップ","女性エネルギー","女性","母親","自信","勇気","全力投球","輝き","引き寄せる力"] },
+      11: { nameJa: "スピリチュアル", nameEn: "Spiritual", keywords: ["天とのつながり","スピリチュアル","神","宇宙","大自然","運命","宿命","人生の流れ","物質","現象世界の外にあるもの"] }
+    };
+
+    // ── Calculation ──
+    function digitSum(n) {
+      return String(n).split('').reduce((s, d) => s + Number(d), 0);
+    }
+
+    function reduceTo11(n) {
+      while (n > 11) {
+        n = digitSum(n);
+      }
+      return n;
+    }
+
+    function calculate(year, month, day) {
+      const yearReduced = reduceTo11(digitSum(year));
+      const monthReduced = reduceTo11(month);
+      const dayReduced = reduceTo11(day);
+
+      const totalSum = digitSum(year) + month + day;
+      const totalReduced = reduceTo11(totalSum);
+
+      const soul = dayReduced;
+      const gift = yearReduced;
+      const lesson = monthReduced;
+      const past = yearReduced;
+      const projection = reduceTo11(yearReduced + dayReduced);
+      const core = reduceTo11(yearReduced + monthReduced);
+      const foundation = reduceTo11(soul + lesson);
+      const asset = reduceTo11(gift + past);
+      const purpose = totalReduced;
+
+      return { projection, soul, gift, core, lesson, past, foundation, asset, purpose };
+    }
+
+    // ── Validation ──
+    function isValidDate(y, m, d) {
+      if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const date = new Date(y, m - 1, d);
+      return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+    }
+
+    // ── DOM ──
+    const $ = id => document.getElementById(id);
+    const yearInput = $('year');
+    const monthInput = $('month');
+    const dayInput = $('day');
+    const errorEl = $('error');
+    const btnDiagnose = $('btnDiagnose');
+    const resultSection = $('resultSection');
+
+    btnDiagnose.addEventListener('click', diagnose);
+    $('btnRetry').addEventListener('click', () => {
+      resultSection.classList.remove('visible');
+      yearInput.value = '';
+      monthInput.value = '';
+      dayInput.value = '';
+      errorEl.textContent = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      yearInput.focus();
+    });
+
+    // Enter key support
+    [yearInput, monthInput, dayInput].forEach(input => {
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') diagnose();
+      });
+    });
+
+    function diagnose() {
+      const y = parseInt(yearInput.value, 10);
+      const m = parseInt(monthInput.value, 10);
+      const d = parseInt(dayInput.value, 10);
+
+      if (!yearInput.value || !monthInput.value || !dayInput.value) {
+        errorEl.textContent = '生年月日をすべて入力してください';
+        return;
+      }
+      if (!isValidDate(y, m, d)) {
+        errorEl.textContent = '有効な日付を入力してください';
+        return;
+      }
+
+      errorEl.textContent = '';
+      const result = calculate(y, m, d);
+      renderResult(y, m, d, result);
+    }
+
+    const ITEMS = [
+      { key: 'projection', label: 'Projection', desc: '外側に映し出すエネルギー' },
+      { key: 'soul',       label: 'Soul',       desc: '魂が求めるもの' },
+      { key: 'gift',       label: 'Gift',       desc: '生まれ持った才能' },
+      { key: 'core',       label: 'Core',       desc: '人生の核となるテーマ' },
+      { key: 'lesson',     label: 'Lesson',     desc: '今世で学ぶこと' },
+      { key: 'past',       label: 'Past',       desc: '過去から持ち越したもの' },
+      { key: 'foundation', label: 'Foundation', desc: '人生の土台' },
+      { key: 'asset',      label: 'Asset',      desc: '活用できる強み' },
+      { key: 'purpose',    label: 'Purpose',    desc: '人生の目的' },
+    ];
+
+    function renderResult(y, m, d, result) {
+      $('resultBirthday').textContent = `${y}年${m}月${d}日の診断結果`;
+
+      // Chart circles
+      for (const item of ITEMS) {
+        const el = $('c' + item.key.charAt(0).toUpperCase() + item.key.slice(1));
+        if (el) el.textContent = result[item.key];
+      }
+
+      // Detail cards
+      const container = $('detailCards');
+      container.innerHTML = '';
+
+      for (const item of ITEMS) {
+        const num = result[item.key];
+        const meaning = NUMBER_MEANINGS[num];
+        const isPurpose = item.key === 'purpose';
+
+        const card = document.createElement('div');
+        card.className = 'detail-card' + (isPurpose ? ' purpose-card' : '');
+        card.innerHTML = `
+          <div class="detail-header">
+            <div class="detail-number">${num}</div>
+            <div class="detail-info">
+              <h3>${item.label} — ${item.desc}</h3>
+              <div class="body-name">${meaning.nameJa}（${meaning.nameEn}）</div>
+            </div>
+          </div>
+          <div class="keywords">
+            ${meaning.keywords.map(k => `<span>${k}</span>`).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      }
+
+      resultSection.classList.add('visible');
+      setTimeout(() => {
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  </script>
+</body>
+</html>
