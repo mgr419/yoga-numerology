@@ -14,6 +14,7 @@
       --text: #2D2D3E;
       --text-light: #6E6E82;
       --border: #E8E0F0;
+      --grid-line: #C8BDD8;
       --error: #D94F4F;
     }
 
@@ -172,96 +173,112 @@
       margin-bottom: 20px;
     }
 
-    /* ── Chart Grid ── */
+    /* ── Chart Layout: Grid + Purpose ── */
     .chart-wrapper {
-      position: relative;
-      background: var(--card-bg);
-      border-radius: 20px;
-      padding: 24px 16px;
-      box-shadow: 0 2px 16px rgba(107, 76, 154, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
 
+    /* 3x3 grid with lines */
     .chart-grid {
+      flex: 1;
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      grid-template-rows: auto auto auto;
-      gap: 12px;
+      grid-template-rows: 1fr 1fr 1fr;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(107, 76, 154, 0.1);
+      overflow: hidden;
     }
 
     .chart-cell {
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
-    }
-
-    .chart-cell .label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 6px;
-    }
-
-    .chart-cell .circle {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #F0EAF8, #E8E0F0);
-      display: flex;
-      align-items: center;
       justify-content: center;
-      font-size: 26px;
+      text-align: center;
+      padding: 14px 6px;
+      position: relative;
+    }
+
+    /* Vertical lines */
+    .chart-cell:nth-child(3n+1),
+    .chart-cell:nth-child(3n+2) {
+      border-right: 1px solid var(--grid-line);
+    }
+
+    /* Horizontal lines */
+    .chart-cell:nth-child(-n+3) {
+      border-bottom: 1px solid var(--grid-line);
+    }
+    .chart-cell:nth-child(n+4):nth-child(-n+6) {
+      border-bottom: 1px solid var(--grid-line);
+    }
+
+    .chart-cell .label-en {
+      font-size: 11px;
       font-weight: 700;
       color: var(--primary);
-      transition: transform 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
     }
 
-    .chart-cell .circle:hover {
-      transform: scale(1.08);
+    .chart-cell .label-ja {
+      font-size: 10px;
+      color: var(--text-light);
+      margin-top: 1px;
+      margin-bottom: 4px;
     }
 
-    /* Bottom row: Foundation center, Asset right */
-    .cell-foundation {
-      grid-column: 2;
-      grid-row: 3;
+    .chart-cell .num {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
     }
 
-    .cell-asset {
-      grid-column: 3;
-      grid-row: 3;
+    /* Bottom-left cell is empty */
+    .cell-empty {
+      /* empty cell */
     }
 
-    /* Purpose */
+    /* Purpose: circle on the right */
     .purpose-area {
-      margin-top: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      flex-shrink: 0;
     }
 
-    .purpose-area .label {
-      font-size: 12px;
+    .purpose-area .label-en {
+      font-size: 11px;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--primary);
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
+    }
+
+    .purpose-area .label-ja {
+      font-size: 10px;
+      color: var(--text-light);
+      margin-top: 1px;
       margin-bottom: 8px;
     }
 
-    .purpose-area .circle {
-      width: 80px;
-      height: 80px;
+    .purpose-area .purpose-circle {
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), #F0C060);
+      border: 2px solid var(--grid-line);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 32px;
       font-weight: 800;
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(232, 168, 56, 0.35);
+      color: var(--text);
+      background: var(--card-bg);
     }
 
     /* ── Detail Cards ── */
@@ -399,48 +416,59 @@
       <div class="result-birthday" id="resultBirthday"></div>
 
       <div class="chart-wrapper">
+        <!-- 3x3 Grid -->
         <div class="chart-grid">
           <!-- Row 1 -->
           <div class="chart-cell">
-            <span class="label">Projection</span>
-            <div class="circle" id="cProjection"></div>
+            <span class="label-en">Projection</span>
+            <span class="label-ja">プロジェクション</span>
+            <span class="num" id="cProjection"></span>
           </div>
           <div class="chart-cell">
-            <span class="label">Soul</span>
-            <div class="circle" id="cSoul"></div>
+            <span class="label-en">Soul</span>
+            <span class="label-ja">ソウル</span>
+            <span class="num" id="cSoul"></span>
           </div>
           <div class="chart-cell">
-            <span class="label">Gift</span>
-            <div class="circle" id="cGift"></div>
+            <span class="label-en">Gift</span>
+            <span class="label-ja">ギフト</span>
+            <span class="num" id="cGift"></span>
           </div>
           <!-- Row 2 -->
           <div class="chart-cell">
-            <span class="label">Core</span>
-            <div class="circle" id="cCore"></div>
+            <span class="label-en">Core</span>
+            <span class="label-ja">コア</span>
+            <span class="num" id="cCore"></span>
           </div>
           <div class="chart-cell">
-            <span class="label">Lesson</span>
-            <div class="circle" id="cLesson"></div>
+            <span class="label-en">Lesson</span>
+            <span class="label-ja">レッスン</span>
+            <span class="num" id="cLesson"></span>
           </div>
           <div class="chart-cell">
-            <span class="label">Past</span>
-            <div class="circle" id="cPast"></div>
+            <span class="label-en">Past</span>
+            <span class="label-ja">パスト</span>
+            <span class="num" id="cPast"></span>
           </div>
           <!-- Row 3 -->
-          <div class="chart-cell cell-foundation">
-            <span class="label">Foundation</span>
-            <div class="circle" id="cFoundation"></div>
+          <div class="chart-cell cell-empty"></div>
+          <div class="chart-cell">
+            <span class="label-en">Foundation</span>
+            <span class="label-ja">ファンデーション</span>
+            <span class="num" id="cFoundation"></span>
           </div>
-          <div class="chart-cell cell-asset">
-            <span class="label">Asset</span>
-            <div class="circle" id="cAsset"></div>
+          <div class="chart-cell">
+            <span class="label-en">Asset</span>
+            <span class="label-ja">アセット</span>
+            <span class="num" id="cAsset"></span>
           </div>
         </div>
 
-        <!-- Purpose -->
+        <!-- Purpose circle on the right -->
         <div class="purpose-area">
-          <span class="label">Purpose</span>
-          <div class="circle" id="cPurpose"></div>
+          <span class="label-en">Purpose</span>
+          <span class="label-ja">パーパス</span>
+          <div class="purpose-circle" id="cPurpose"></div>
         </div>
       </div>
 
@@ -485,11 +513,15 @@
       const monthReduced = reduceTo11(month);
       const dayReduced = reduceTo11(day);
 
+      // Gift: 西暦の下2桁を11以下に還元
+      const lastTwoDigits = year % 100;
+      const giftReduced = reduceTo11(lastTwoDigits);
+
       const totalSum = digitSum(year) + month + day;
       const totalReduced = reduceTo11(totalSum);
 
       const soul = dayReduced;
-      const gift = yearReduced;
+      const gift = giftReduced;
       const lesson = monthReduced;
       const past = yearReduced;
       const projection = reduceTo11(yearReduced + dayReduced);
@@ -569,10 +601,12 @@
     function renderResult(y, m, d, result) {
       $('resultBirthday').textContent = `${y}年${m}月${d}日の診断結果`;
 
-      // Chart circles
-      for (const item of ITEMS) {
-        const el = $('c' + item.key.charAt(0).toUpperCase() + item.key.slice(1));
-        if (el) el.textContent = result[item.key];
+      // Chart values
+      const chartIds = ['Projection','Soul','Gift','Core','Lesson','Past','Foundation','Asset','Purpose'];
+      for (const id of chartIds) {
+        const key = id.charAt(0).toLowerCase() + id.slice(1);
+        const el = $('c' + id);
+        if (el) el.textContent = result[key];
       }
 
       // Detail cards
